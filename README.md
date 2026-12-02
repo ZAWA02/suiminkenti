@@ -25,7 +25,7 @@
 
 - Arduino:センサの値を読み、状態を判定する
 - Mac:スマホへの通知、記録・設定の保存
-- 通信:WebSocketで双方向にやり取りする(予定)
+- 通信:WebSocketで双方向にやり取りする
 
 ## 使う流れ
 
@@ -106,6 +106,66 @@
 - 「今行くよ」「対応完了」のボタン
 - 夜の記録(起き上がった時刻、寝返りの回数)
 - 初期設定
+
+## フォルダの中身
+
+| 場所 | 中身 |
+|---|---|
+| `arduino/pillow_sensor/` | Arduino のスケッチ(センサを読む・判定する・LEDを切り替える) |
+| `server/server.js` | Mac で動かすサーバー(Node.js) |
+| `server/public/` | 家族のスマホで開く画面 |
+| `server/fake-arduino.js` | 実物がなくても試せる「にせ Arduino」 |
+| `server/data/` | 記録(センサの値・出来事・初期設定)。GitHub には上げない |
+
+## 動かし方
+
+### 1. Mac でサーバーを起動する
+
+Node.js(18 以上)が必要。
+
+```bash
+cd server
+npm install
+npm start
+```
+
+起動すると「スマホから: http://192.168.x.x:3000」と表示される。スマホを Mac と同じ Wi-Fi につなぎ、そのアドレスをブラウザで開く。
+最初に「知らせを有効にする」を押しておくと、起き上がったときに音(Android は振動も)で知らせる。
+
+### 2. 実物がないときは「にせ Arduino」で試す
+
+別のターミナルで:
+
+```bash
+cd server
+npm run fake
+```
+
+`s`(あお向け)・`l`(左向き)・`r`(右向き)・`u`(起き上がる)を打って Enter で、寝かたを変えられる。
+
+### 3. Arduino に書き込む
+
+1. Arduino IDE で、ボードマネージャから「Arduino UNO R4 Boards」を入れる
+2. ライブラリマネージャから「ArduinoHttpClient」を入れる
+3. `arduino/pillow_sensor/arduino_secrets.h.example` を `arduino_secrets.h` という名前でコピーし、Wi-Fi の名前・パスワードと Mac の IP アドレスを書く
+4. `pillow_sensor.ino` を開いて書き込む
+5. シリアルモニタ(115200)で `Server OK` と出ればつながっている
+
+センサを逆向き(5V 側に抵抗)につないだときは、スケッチの `SENSOR_INVERT` を `true` にする。
+
+### Arduino と Mac のやり取り
+
+| 向き | メッセージ | 意味 |
+|---|---|---|
+| Arduino → Mac | `V,左,中央,右,状態` | 0.2秒ごとの値と状態(`SUPINE` `SIDE_L` `SIDE_R` `UP`) |
+| Arduino → Mac | `E,UP` / `E,BACK` / `E,TURN,前,後` | 起き上がり / 枕に戻った / 寝返り |
+| Mac → Arduino | `CFG,基準,ミリ秒` | 起き上がりの基準(合計の値と、続く時間) |
+| Mac → Arduino | `LED,OFF` / `BLINK` / `GREEN` / `RED` | 枕元の LED |
+
+- 起き上がりの判定と黄色の点滅は Arduino だけで行う(Wi-Fi が切れていても本人には伝わる)
+- 「今行くよ」が押されないまま60秒たつと、LED を赤にする(初期設定の画面で変えられる)
+- 初期設定の間は見守りを止め、頭を外しても家族に知らせない
+- 起き上がりの基準は、「何も乗せない」と「あお向け」の合計の値の間の30%の位置に自動で決める
 
 ## 予定
 

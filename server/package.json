@@ -1,0 +1,14 @@
+{
+  "name": "suiminkenti-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "枕センサの値を受け取り、家族のスマホに知らせるサーバー",
+  "scripts": {
+    "start": "node server.js",
+    "fake": "node fake-arduino.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

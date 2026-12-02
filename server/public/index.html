@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1d2433">
+  <title>起き上がり見守り</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>起き上がり見守り</h1>
+    <span id="conn" class="conn off">接続中…</span>
+  </header>
+
+  <!-- 起き上がったときに画面いっぱいに出る知らせ -->
+  <section id="alert" class="alert hidden" aria-live="assertive">
+    <div class="alert-inner">
+      <p id="alert-title" class="alert-title">起き上がりました</p>
+      <p id="alert-sub" class="alert-sub"></p>
+      <button id="btn-coming" class="big-btn coming">今行くよ</button>
+      <button id="btn-done" class="big-btn done">対応完了</button>
+    </div>
+  </section>
+
+  <main>
+    <!-- いま -->
+    <section id="tab-now" class="tab">
+      <div id="sound-banner" class="banner">
+        <p>音と振動で知らせるには、最初に一度ボタンを押してください。</p>
+        <button id="btn-enable-sound" class="btn">知らせを有効にする</button>
+      </div>
+
+      <div id="setup-banner" class="banner hidden">
+        <p>初期設定中のため、見守りを止めています。</p>
+        <button id="btn-setup-end" class="btn">初期設定を終えて見守りを再開</button>
+      </div>
+
+      <div class="card state-card">
+        <p class="label">いまの状態</p>
+        <p id="state" class="state">—</p>
+        <p id="state-time" class="muted"></p>
+      </div>
+
+      <div class="card">
+        <p class="label">枕にかかっている力</p>
+        <div class="bars">
+          <div class="bar"><div class="fill" id="bar-l"></div><span>左</span><b id="val-l">—</b></div>
+          <div class="bar"><div class="fill" id="bar-c"></div><span>中央</span><b id="val-c">—</b></div>
+          <div class="bar"><div class="fill" id="bar-r"></div><span>右</span><b id="val-r">—</b></div>
+        </div>
+        <p class="muted">合計 <b id="val-sum">—</b> / 起き上がりの基準 <b id="val-th">—</b></p>
+      </div>
+
+      <div class="card">
+        <p class="label">枕元のLED</p>
+        <p id="led" class="led"><span class="dot"></span><span id="led-text">消灯</span></p>
+      </div>
+    </section>
+
+    <!-- 夜の記録 -->
+    <section id="tab-night" class="tab hidden">
+      <div class="card">
+        <div class="night-nav">
+          <button id="night-prev" class="btn small">← 前の夜</button>
+          <p id="night-date" class="label"></p>
+          <button id="night-next" class="btn small">次の夜 →</button>
+        </div>
+        <div class="stats">
+          <div><p class="muted">起き上がり</p><p id="night-ups" class="num">—</p></div>
+          <div><p class="muted">寝返り</p><p id="night-turns" class="num">—</p></div>
+        </div>
+      </div>
+      <div class="card">
+        <p class="label">起き上がった時刻</p>
+        <ul id="night-list" class="list"></ul>
+      </div>
+    </section>
+
+    <!-- 初期設定 -->
+    <section id="tab-setup" class="tab hidden">
+      <div class="card">
+        <p class="label">初期設定</p>
+        <p class="muted">枕の厚さや頭の重さで値が変わるので、使い始めるときに記録します。それぞれ5秒間じっとしてから自動で記録されます。初期設定の間は見守りが止まり、頭を外しても知らせません。</p>
+        <button id="btn-setup" class="btn">初期設定を始める</button>
+        <ol class="steps">
+          <li data-step="empty"><span>1. 枕に何も乗せない</span><button class="btn small">記録</button><em></em></li>
+          <li data-step="supine"><span>2. あお向けで寝る</span><button class="btn small">記録</button><em></em></li>
+          <li data-step="left"><span>3. 左向きで寝る(任意)</span><button class="btn small">記録</button><em></em></li>
+          <li data-step="right"><span>4. 右向きで寝る(任意)</span><button class="btn small">記録</button><em></em></li>
+        </ol>
+        <p id="calib-status" class="muted"></p>
+      </div>
+
+      <div class="card">
+        <p class="label">細かい設定</p>
+        <label class="field">起き上がりの基準(合計の値)<input id="set-th" type="number" min="0" max="3069"></label>
+        <label class="field">何秒離れたら起き上がりにするか<input id="set-hold" type="number" min="1" max="30" step="0.5"></label>
+        <label class="field">何秒返事がないとLEDを赤にするか<input id="set-noreply" type="number" min="10" max="600" step="5"></label>
+        <button id="btn-save" class="btn">保存してArduinoに送る</button>
+      </div>
+
+      <div class="card">
+        <p class="label">動作確認</p>
+        <button id="btn-test" class="btn">起き上がったことにする</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabs">
+    <button data-tab="now" class="active">いま</button>
+    <button data-tab="night">夜の記録</button>
+    <button data-tab="setup">初期設定</button>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>
