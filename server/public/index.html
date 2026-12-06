@@ -1,4 +1,13 @@
 <!doctype html>
+<!--
+  家族のスマホで開く画面
+  - 上のバー      : 接続の状態
+  - 知らせ        : 起き上がったときに画面いっぱいに出る。返事3つと「対応完了」
+  - タブ「いま」  : いまの状態・枕にかかっている力・枕元のLED
+  - タブ「夜の記録」: 起き上がった時刻・寝返りの回数
+  - タブ「初期設定」: 枕に合わせた基準の記録・細かい設定・動作確認
+  動きは app.js、見た目は style.css に書いてある
+-->
 <html lang="ja">
 <head>
   <meta charset="utf-8">
@@ -8,29 +17,37 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- 上のバー:サーバー・センサとつながっているか -->
   <header class="topbar">
     <h1>起き上がり見守り</h1>
     <span id="conn" class="conn off">接続中…</span>
   </header>
 
-  <!-- 起き上がったときに画面いっぱいに出る知らせ -->
+  <!-- 知らせ:起き上がったときに画面いっぱいに出る -->
   <section id="alert" class="alert hidden" aria-live="assertive">
     <div class="alert-inner">
       <p id="alert-title" class="alert-title">起き上がりました</p>
       <p id="alert-sub" class="alert-sub"></p>
-      <button id="btn-coming" class="big-btn coming">今行くよ</button>
+      <!-- 返事:押すと枕元のLEDの色が変わり、本人に伝わる。「対応完了」まで何度でも変えられる -->
+      <div class="replies">
+        <button data-reply="coming" class="reply-btn coming"><b>今行く</b><small>LED 緑</small></button>
+        <button data-reply="wait" class="reply-btn wait"><b>少し待ってて</b><small>LED 黄</small></button>
+        <button data-reply="cannot" class="reply-btn cannot"><b>今行けない</b><small>LED 赤</small></button>
+      </div>
       <button id="btn-done" class="big-btn done">対応完了</button>
     </div>
   </section>
 
   <main>
-    <!-- いま -->
+    <!-- ===== タブ「いま」 ===== -->
     <section id="tab-now" class="tab">
+      <!-- 音はボタンを押すまで鳴らせない(ブラウザの決まり)ので、最初に押してもらう -->
       <div id="sound-banner" class="banner">
         <p>音と振動で知らせるには、最初に一度ボタンを押してください。</p>
         <button id="btn-enable-sound" class="btn">知らせを有効にする</button>
       </div>
 
+      <!-- 初期設定中に出る -->
       <div id="setup-banner" class="banner hidden">
         <p>初期設定中のため、見守りを止めています。</p>
         <button id="btn-setup-end" class="btn">初期設定を終えて見守りを再開</button>
@@ -58,7 +75,7 @@
       </div>
     </section>
 
-    <!-- 夜の記録 -->
+    <!-- ===== タブ「夜の記録」(18時〜次の日の18時をひと晩とする) ===== -->
     <section id="tab-night" class="tab hidden">
       <div class="card">
         <div class="night-nav">
@@ -77,7 +94,7 @@
       </div>
     </section>
 
-    <!-- 初期設定 -->
+    <!-- ===== タブ「初期設定」 ===== -->
     <section id="tab-setup" class="tab hidden">
       <div class="card">
         <p class="label">初期設定</p>
@@ -96,7 +113,7 @@
         <p class="label">細かい設定</p>
         <label class="field">起き上がりの基準(合計の値)<input id="set-th" type="number" min="0" max="3069"></label>
         <label class="field">何秒離れたら起き上がりにするか<input id="set-hold" type="number" min="1" max="30" step="0.5"></label>
-        <label class="field">何秒返事がないとLEDを赤にするか<input id="set-noreply" type="number" min="10" max="600" step="5"></label>
+        <label class="field">何秒返事がないとLEDを赤の点滅にするか<input id="set-noreply" type="number" min="10" max="600" step="5"></label>
         <button id="btn-save" class="btn">保存してArduinoに送る</button>
       </div>
 
@@ -107,6 +124,7 @@
     </section>
   </main>
 
+  <!-- 下のタブ -->
   <nav class="tabs">
     <button data-tab="now" class="active">いま</button>
     <button data-tab="night">夜の記録</button>
